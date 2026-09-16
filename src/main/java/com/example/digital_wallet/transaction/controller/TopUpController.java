@@ -15,12 +15,13 @@ import org.springframework.web.bind.annotation.*;
 @RestController
 @RequiredArgsConstructor
 @FieldDefaults(level = AccessLevel.PRIVATE,makeFinal = true)
+@RequestMapping("/top-up")
 public class TopUpController {
 
 
     TopUpService topUpService;
 
-    @PostMapping("/top-up")
+    @PostMapping
     public ApiResponse<TopUpResponse> topUp(
             @Valid @RequestBody TopUpRequest request,
             @RequestHeader("Idempotency-Key") String idempotencyKey

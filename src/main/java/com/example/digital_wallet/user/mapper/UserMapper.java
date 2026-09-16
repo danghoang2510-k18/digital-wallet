@@ -7,9 +7,7 @@ import com.example.digital_wallet.user.dto.response.UserResponse;
 import com.example.digital_wallet.user.dto.response.WalletResponse;
 import com.example.digital_wallet.user.entity.User;
 import com.example.digital_wallet.wallet.entity.Wallet;
-import org.mapstruct.Mapper;
-import org.mapstruct.Mapping;
-import org.mapstruct.MappingTarget;
+import org.mapstruct.*;
 
 @Mapper(componentModel = "spring")
 public interface UserMapper {
@@ -26,6 +24,16 @@ public interface UserMapper {
     WalletResponse toWalletResponse(Wallet wallet);
 
 
-    @Mapping(target = "roles",ignore = true)
-    void updateUser(@MappingTarget User user, UserUpdateRequest request);
+//    @Mapping(target = "roles",ignore = true)
+//    void updateUser(@MappingTarget User user, UserUpdateRequest request);
+
+    @BeanMapping(
+            nullValuePropertyMappingStrategy =
+                    NullValuePropertyMappingStrategy.IGNORE
+    )
+    @Mapping(target = "roles", ignore = true)
+    void updateUser(
+            @MappingTarget User user,
+            UserUpdateRequest request
+    );
 }

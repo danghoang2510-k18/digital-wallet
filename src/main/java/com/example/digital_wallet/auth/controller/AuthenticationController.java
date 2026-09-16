@@ -25,6 +25,18 @@ public class AuthenticationController {
 
     AuthenticationService authenticationService;
 
+    @PostMapping("/outbound/authentication")
+    public ApiResponse<AuthenticationResponse> outboundAuthenticate(
+            @RequestParam("code") String code,
+            HttpServletResponse response
+    ) throws ParseException, JOSEException {
+        var result = authenticationService.outboundAuthenticate(code,response);
+
+        return ApiResponse.<AuthenticationResponse>builder()
+                .result(result)
+                .build();
+    }
+
     @PostMapping("/login")
     public ApiResponse<AuthenticationResponse> handleLogin(@RequestBody LoginRequest request,
 

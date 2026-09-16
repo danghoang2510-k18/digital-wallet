@@ -39,8 +39,11 @@ public class SecurityConfig {
                     "/auth/logout",
                     "/auth/refresh",
                     "/auth/introspect",
+                    "/auth/outbound/authentication",
                     "/register"
             };
+
+
     @Bean
     SecurityFilterChain securityFilterChain(HttpSecurity http,
                                             RateLimitFilter rateLimitFilter)

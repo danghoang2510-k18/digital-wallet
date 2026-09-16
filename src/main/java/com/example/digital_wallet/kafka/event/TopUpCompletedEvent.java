@@ -1,9 +1,7 @@
 package com.example.digital_wallet.kafka.event;
 
 import com.example.digital_wallet.transaction.entity.TransactionType;
-import lombok.Builder;
-import lombok.Getter;
-import lombok.Setter;
+import lombok.*;
 import lombok.experimental.SuperBuilder;
 
 import java.math.BigDecimal;
@@ -14,6 +12,8 @@ import java.util.UUID;
 @Getter
 @Setter
 @SuperBuilder
+@NoArgsConstructor
+@AllArgsConstructor
 public class TopUpCompletedEvent extends TransactionCompletedEvent{
 
     private UUID walletId;

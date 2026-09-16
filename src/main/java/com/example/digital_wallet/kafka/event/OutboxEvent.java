@@ -1,5 +1,6 @@
 package com.example.digital_wallet.kafka.event;
 
+import com.example.digital_wallet.transaction.entity.TransactionStatus;
 import com.example.digital_wallet.transaction.entity.TransactionType;
 import jakarta.persistence.*;
 import lombok.*;
@@ -35,9 +36,9 @@ public class OutboxEvent {
     private UUID transactionId;
 
 
-    @Column(name = "event_type", nullable = false, length = 100)
+    @Column(name = "transaction_status", nullable = false, length = 100)
     @Enumerated(EnumType.STRING)
-    private EventType eventType;
+    private TransactionStatus transactionStatus;
 
 
     @Column(name = "payload", nullable = false, columnDefinition = "TEXT")

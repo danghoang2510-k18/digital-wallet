@@ -12,6 +12,7 @@ import lombok.Setter;
 import lombok.experimental.FieldDefaults;
 
 import java.math.BigDecimal;
+import java.time.OffsetDateTime;
 
 @Getter
 @Setter
@@ -24,4 +25,6 @@ public class TopUpResponse {
     BigDecimal balance;
 
     TransactionStatus status;
+
+    private OffsetDateTime createdAt;
 }

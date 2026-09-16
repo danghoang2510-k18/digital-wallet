@@ -91,7 +91,7 @@ public class TopUpService {
             TopUpTransaction transaction = TopUpTransaction.builder()
                     .wallet(wallet)
                     .amount(amount)
-                    .status(TransactionStatus.SUCCESS)
+                    .status(TransactionStatus.COMPLETED)
                     .idempotencyKey(idempotencyKey)
                     .build();
 
@@ -103,7 +103,7 @@ public class TopUpService {
                     TopUpCompletedEvent.builder()
                             .eventId(UUID.randomUUID())
                             .transactionId(transaction.getId())
-                            .transactionType(TransactionType.TRANSFER)
+                            .transactionType(TransactionType.TOP_UP)
                             .amount(amount)
                             .occurredAt(OffsetDateTime.now())
                             .walletId(wallet.getId())
@@ -119,7 +119,7 @@ public class TopUpService {
                     , transaction.getId()
             );
 
-            outboxService.saveTransferCompletedEvent(
+            outboxService.saveTransactionCompletedEvent(
                     transaction,
                     event
             );
@@ -135,6 +135,7 @@ public class TopUpService {
                     .amount(transaction.getAmount())
                     .balance(newBalance)
                     .status(transaction.getStatus())
+                    .createdAt(transaction.getCreatedAt())
                     .build();
         }
         catch (Exception ex)

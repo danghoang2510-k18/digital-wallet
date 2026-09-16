@@ -1,5 +1,6 @@
 package com.example.digital_wallet.user.entity;
 
+import com.example.digital_wallet.common.entity.BaseEntity;
 import jakarta.persistence.*;
 import lombok.*;
 import lombok.experimental.FieldDefaults;
@@ -18,7 +19,7 @@ import java.util.UUID;
 @NoArgsConstructor
 @AllArgsConstructor
 @FieldDefaults(level = AccessLevel.PRIVATE)
-public class User {
+public class User extends BaseEntity {
 
     @Id
     @GeneratedValue
@@ -37,14 +38,13 @@ public class User {
     @Column(nullable = false)
     UserStatus status;
 
-    @CreationTimestamp
-    OffsetDateTime createdAt;
-
-    @UpdateTimestamp
-    OffsetDateTime updatedAt;
-
 
     @ManyToMany
+    @JoinTable(
+            name = "users_roles",
+            joinColumns = @JoinColumn(name = "user_id"),
+            inverseJoinColumns = @JoinColumn(name = "role_name")
+    )
     Set<Role> roles;
 
 }

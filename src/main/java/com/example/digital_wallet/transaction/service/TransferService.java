@@ -107,7 +107,7 @@ public class TransferService {
                     .senderWallet(senderWallet)
                     .receiverWallet(receiverWallet)
                     .amount(amount)
-                    .status(TransactionStatus.SUCCESS)
+                    .status(TransactionStatus.COMPLETED)
                     .description(request.getDescription())
                     .idempotencyKey(idempotencyKey)
                     .build();
@@ -147,7 +147,7 @@ public class TransferService {
             );
 
 
-            outboxService.saveTransferCompletedEvent(
+            outboxService.saveTransactionCompletedEvent(
                     transaction,
                     event
             );
@@ -173,7 +173,7 @@ public class TransferService {
         {
             idempotencyService.removeValue(idempotencyKey
                     ,sender.getId()
-                    ,TransactionType.WITHDRAWAL);
+                    ,TransactionType.TRANSFER);
 
             throw ex;
         }

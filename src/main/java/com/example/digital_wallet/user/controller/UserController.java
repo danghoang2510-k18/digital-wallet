@@ -3,6 +3,7 @@ package com.example.digital_wallet.user.controller;
 
 import com.example.digital_wallet.common.response.ApiResponse;
 import com.example.digital_wallet.user.dto.request.RegisterRequest;
+import com.example.digital_wallet.user.dto.request.UserUpdatePassword;
 import com.example.digital_wallet.user.dto.request.UserUpdateRequest;
 import com.example.digital_wallet.user.dto.response.UserResponse;
 import com.example.digital_wallet.user.mapper.UserMapper;
@@ -64,15 +65,26 @@ public class UserController {
 
     }
 
-    @PutMapping("/{userId}")
-    ApiResponse<UserResponse> updateUser(@PathVariable UUID userId , @RequestBody @Valid UserUpdateRequest request)
+    @PutMapping("/update-user")
+    ApiResponse<UserResponse> updateUser(@RequestBody @Valid UserUpdateRequest request)
     {
         return ApiResponse.<UserResponse>builder()
-                .result(userService.updateUser(userId,request))
+                .result(userService.updateUser(request))
                 .build();
 
 
     }
+    @PutMapping("/update-password")
+    ApiResponse<Void> updatePassWordUser(@RequestBody UserUpdatePassword request)
+    {
+        var result = userService.updatePassword(request);
+        return ApiResponse.<Void>builder()
+                .message(result)
+                .build();
+
+
+    }
+
 
     @DeleteMapping("/{userId}")
     ApiResponse<String> deleteUser(@PathVariable UUID userId)

@@ -1,5 +1,6 @@
 package com.example.digital_wallet.wallet.entity;
 
+import com.example.digital_wallet.common.entity.BaseEntity;
 import com.example.digital_wallet.user.entity.User;
 import jakarta.persistence.*;
 import lombok.*;
@@ -19,7 +20,7 @@ import java.util.UUID;
 @NoArgsConstructor
 @AllArgsConstructor
 @FieldDefaults(level = AccessLevel.PRIVATE)
-public class Wallet {
+public class Wallet extends BaseEntity {
 
     @Id
     @GeneratedValue
@@ -42,9 +43,4 @@ public class Wallet {
     @Version
     Long version;
 
-    @CreationTimestamp
-    OffsetDateTime createdAt;
-
-    @UpdateTimestamp
-    OffsetDateTime updatedAt;
 }

@@ -43,14 +43,6 @@ public class RateLimitFilter extends OncePerRequestFilter {
             );
         }
 
-        if (path.equals("/wallet/topup")
-                && "POST".equalsIgnoreCase(request.getMethod())) {
-
-            checkUserRateLimit(
-                    request,
-                    rateLimitProperties.getTopUp()
-            );
-        }
 
         filterChain.doFilter(request, response);
     }

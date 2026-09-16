@@ -47,12 +47,14 @@ public class WithdrawService {
     ) {
 
         User user = currentUserService.getCurrentUser();
-        boolean acquired = idempotencyService.tryAcquire(idempotencyKey,user.getId(), TransactionType.WITHDRAWAL);
+        boolean acquired = idempotencyService.tryAcquire(idempotencyKey,
+                user.getId(),
+                TransactionType.WITHDRAWAL);
 
         if(!acquired)
         {
 
-            String value = idempotencyService.getValue(idempotencyKey,user.getId(),TransactionType.TOP_UP);
+            String value = idempotencyService.getValue(idempotencyKey,user.getId(),TransactionType.WITHDRAWAL);
 
             if("PROCESSING".equals(value))
             {
@@ -91,7 +93,7 @@ public class WithdrawService {
                     WithdrawTransaction.builder()
                             .wallet(wallet)
                             .amount(amount)
-                            .status(TransactionStatus.SUCCESS)
+                            .status(TransactionStatus.COMPLETED)
                             .idempotencyKey(idempotencyKey)
                             .bankAccountNumber(
                                     request.getBankAccountNumber()
@@ -125,7 +127,9 @@ public class WithdrawService {
             );
 
 
-            outboxService.saveTransferCompletedEvent(transaction,event);
+            outboxService.saveTransactionCompletedEvent(
+                    transaction,
+                    event);
 
             idempotencyService.markCompleted(idempotencyKey
                     ,user.getId()

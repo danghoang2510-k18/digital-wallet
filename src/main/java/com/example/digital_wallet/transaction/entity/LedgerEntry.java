@@ -1,5 +1,6 @@
 package com.example.digital_wallet.transaction.entity;
 
+import com.example.digital_wallet.common.entity.BaseEntity;
 import com.example.digital_wallet.wallet.entity.Wallet;
 import jakarta.persistence.*;
 import lombok.*;
@@ -17,7 +18,7 @@ import java.util.UUID;
 @Builder
 @NoArgsConstructor
 @AllArgsConstructor
-public class LedgerEntry {
+public class LedgerEntry extends BaseEntity {
 
     @Id
     @GeneratedValue(strategy = GenerationType.UUID)
@@ -42,7 +43,4 @@ public class LedgerEntry {
 
     private UUID referenceId;
 
-
-    @CreationTimestamp
-    private OffsetDateTime createdAt;
 }

@@ -14,6 +14,9 @@ import java.util.List;
 @Slf4j
 public class OutboxPublisher {
 
+    private static final String TRANSACTION_COMPLETED_TOPIC =
+            "wallet.transaction.completed";
+
     private final OutboxEventRepository outboxEventRepository;
     private final KafkaTemplate<String, String> kafkaTemplate;
 
@@ -34,7 +37,7 @@ public class OutboxPublisher {
     private void publish(OutboxEvent event) {
 
         kafkaTemplate.send(
-                getTopic(event.getEventType().toString()),
+                TRANSACTION_COMPLETED_TOPIC,
                 event.getTransactionId().toString(),
                 event.getPayload()
         ).whenComplete((result, ex) -> {
@@ -62,16 +65,5 @@ public class OutboxPublisher {
         });
     }
 
-    private String getTopic(String eventType) {
 
-        return switch (eventType) {
-            case "TRANSFER_COMPLETED" ->
-                    "wallet.transaction.completed";
-
-            default ->
-                    throw new IllegalArgumentException(
-                            "Unknown event type: " + eventType
-                    );
-        };
-    }
 }

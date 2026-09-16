@@ -3,7 +3,6 @@ package com.example.digital_wallet.kafka.event;
 
 import com.example.digital_wallet.transaction.entity.BaseTransaction;
 import com.example.digital_wallet.transaction.entity.TransactionType;
-import com.example.digital_wallet.transaction.entity.TransferTransaction;
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
 import lombok.experimental.FieldDefaults;
@@ -22,7 +21,7 @@ public class OutboxService {
 
 
 
-    public void saveTransferCompletedEvent(
+    public void saveTransactionCompletedEvent(
             BaseTransaction transaction,
             TransactionCompletedEvent event
     ) {
@@ -33,13 +32,13 @@ public class OutboxService {
             String payload =
                     objectMapper.writeValueAsString(event);
 
-
+            TransactionType transactionType = event.getTransactionType();
 
             OutboxEvent outboxEvent =
                     OutboxEvent.builder()
-                            .transactionType(TransactionType.TRANSFER)
+                            .transactionType(transactionType)
                             .transactionId(transaction.getId())
-                            .eventType(EventType.TRANSFER_COMPLETED)
+                            .transactionStatus(transaction.getStatus())
                             .payload(payload)
                             .status(OutboxStatus.PENDING)
                             .createdAt(OffsetDateTime.now())

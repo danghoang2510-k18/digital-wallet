@@ -1,4 +1,3 @@
-#spring.application.name=digital-wallet
 server:
   port: 8080
   servlet:
@@ -31,7 +30,7 @@ spring:
       value-deserializer: org.springframework.kafka.support.serializer.JacksonJsonDeserializer
   jpa:
     hibernate:
-      ddl-auto: update
+      ddl-auto: validate
     show-sql: true
 
 logging:
@@ -57,5 +56,12 @@ rate-limit:
   login:
     max-requests: 100
     window-seconds: 60
+
+
+outbound:
+  identity:
+    client-id: ${CLIENT_ID}
+    client-secret: ${CLIENT_SECRET}
+    redirect-uri: http://localhost:3000/authenticate
 
 

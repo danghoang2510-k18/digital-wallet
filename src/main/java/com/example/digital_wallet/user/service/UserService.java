@@ -3,7 +3,9 @@ package com.example.digital_wallet.user.service;
 
 import com.example.digital_wallet.common.exception.AppException;
 import com.example.digital_wallet.common.exception.ErrorCode;
+import com.example.digital_wallet.common.security.CurrentUserService;
 import com.example.digital_wallet.user.dto.request.RegisterRequest;
+import com.example.digital_wallet.user.dto.request.UserUpdatePassword;
 import com.example.digital_wallet.user.dto.request.UserUpdateRequest;
 import com.example.digital_wallet.user.dto.response.UserResponse;
 import com.example.digital_wallet.user.dto.response.WalletResponse;
@@ -27,6 +29,7 @@ import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
+import org.springframework.util.StringUtils;
 
 import java.math.BigDecimal;
 import java.util.*;
@@ -41,6 +44,7 @@ public class UserService {
     UserRepository userRepository;
     RoleRepository roleRepository;
     WalletRepository walletRepository;
+    CurrentUserService currentUserService;
 
     UserMapper userMapper;
 
@@ -48,23 +52,32 @@ public class UserService {
     @Transactional
     public UserResponse register(RegisterRequest request)
     {
-        if(userRepository.existsByUsername(request.username()))
+
+        User user = userMapper.toUser(request);
+        return userMapper.toUserResponse(createUser(user));
+    }
+
+    @Transactional
+    public User createUser(User user)
+    {
+        if(userRepository.existsByUsername(user.getUsername()))
             throw new AppException(ErrorCode.USER_EXISTED);
 
 
-        User user = userMapper.toUser(request);
-
         Set<Role> roles = new HashSet<>();
         Role role = roleRepository.findById("CUSTOMER")
-                        .orElseThrow(()-> new AppException(ErrorCode.UNCATEGORIZED_EXCEPTION));
+                .orElseThrow(()-> new AppException(ErrorCode.UNCATEGORIZED_EXCEPTION));
 
         roles.add(role);
 
-        user.setPassword(passwordEncoder.encode(request.password()));
+        if(StringUtils.hasText(user.getPassword())) {
+            user.setPassword(passwordEncoder.encode(user.getPassword()));
+        }
+
         user.setStatus(UserStatus.ACTIVE);
         user.setRoles(roles);
 
-        userRepository.save(user);
+        User userCreate = userRepository.save(user);
 
         Wallet wallet = Wallet.builder()
                 .user(user)
@@ -76,7 +89,18 @@ public class UserService {
 
         walletRepository.save(wallet);
 
-        return userMapper.toUserResponse(user);
+        return userCreate;
+
+    }
+
+    public String updatePassword(UserUpdatePassword request){
+        User user = currentUserService.getCurrentUser();
+
+        user.setPassword(passwordEncoder.encode(request.getPassword()));
+
+        userRepository.save(user);
+
+        return "Password has been updated";
     }
 
     @PreAuthorize("hasRole('ADMIN')")
@@ -122,29 +146,27 @@ public class UserService {
         Optional<Wallet> wallet = walletRepository.findByUserId(user.getId());
 
 
-
-
-
-
-        return wallet.isPresent()
+        UserResponse userResponse = wallet.isPresent()
                 ? userMapper.toUserResponse(user, wallet.get())
                 : userMapper.toUserResponse(user);
+
+        userResponse.setNoPassword(!StringUtils.hasText(user.getPassword()));
+
+        return userResponse;
     }
 
-    public UserResponse updateUser(UUID userId, UserUpdateRequest request) {
-        User user = userRepository.findById(userId)
-                .orElseThrow(
-                        ()->new AppException(ErrorCode.USER_NOT_EXISTED));
+
+    public UserResponse updateUser(UserUpdateRequest request) {
+        User user = currentUserService.getCurrentUser();
         List<Role> roles = Collections.emptyList();
 
+        userMapper.updateUser(user, request);
+        user.setPassword(passwordEncoder.encode(user.getPassword()));
         if (request.getRoles() != null) {
             roles = roleRepository.findAllById(request.getRoles());
+            user.setRoles(new HashSet<>(roles));
         }
 
-
-        userMapper.updateUser(user,request);
-        user.setPassword(passwordEncoder.encode(user.getPassword()));
-        user.setRoles(new HashSet<>(roles));
         return userMapper.toUserResponse(userRepository.save(user));
     }
 

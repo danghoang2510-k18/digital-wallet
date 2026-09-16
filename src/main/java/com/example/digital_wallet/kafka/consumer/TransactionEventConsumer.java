@@ -16,14 +16,13 @@ import java.util.UUID;
 @RequiredArgsConstructor
 public class TransactionEventConsumer {
     private final ObjectMapper objectMapper;
-    private final ProcessedEventRepository processedEventRepository;
     private final TransactionCompletedEventHandler transactionCompletedEventHandler;
 
     @KafkaListener(
             topics = "wallet.transaction.completed",
             groupId = "digital-wallet-kafka"
     )
-    public void consumeTransferCompleted(
+    public void consumeTransactionCompleted(
             String payload
     ) {
         try {
@@ -34,7 +33,6 @@ public class TransactionEventConsumer {
                             TransactionCompletedEvent.class
                     );
 
-            UUID eventId = event.getEventId();
 
            transactionCompletedEventHandler.process(event);
 

@@ -1,18 +1,28 @@
 package com.example.digital_wallet.auth.service;
 
 
+import com.example.digital_wallet.auth.dto.request.ExchangeTokenRequest;
 import com.example.digital_wallet.auth.dto.request.IntrospectRequest;
 import com.example.digital_wallet.auth.dto.request.LoginRequest;
 import com.example.digital_wallet.auth.dto.response.AuthenticationResponse;
 import com.example.digital_wallet.auth.dto.response.IntrospectResponse;
+import com.example.digital_wallet.auth.dto.response.OutboundUserResponse;
 import com.example.digital_wallet.auth.dto.response.TokenPair;
+import com.example.digital_wallet.auth.repository.OutboundIdentityClient;
+import com.example.digital_wallet.auth.repository.OutboundUserClient;
 import com.example.digital_wallet.common.exception.AppException;
 import com.example.digital_wallet.common.exception.ErrorCode;
 import com.example.digital_wallet.redis.service.RefreshTokenCookieService;
 import com.example.digital_wallet.redis.service.RefreshTokenRedisService;
+import com.example.digital_wallet.user.entity.Role;
 import com.example.digital_wallet.user.entity.User;
+import com.example.digital_wallet.user.entity.UserStatus;
+import com.example.digital_wallet.user.repository.RoleRepository;
 import com.example.digital_wallet.user.repository.UserRepository;
 import com.example.digital_wallet.user.service.UserService;
+import com.example.digital_wallet.wallet.entity.Wallet;
+import com.example.digital_wallet.wallet.entity.WalletStatus;
+import com.example.digital_wallet.wallet.repository.WalletRepository;
 import com.nimbusds.jose.*;
 import com.nimbusds.jwt.SignedJWT;
 import jakarta.servlet.http.Cookie;
@@ -24,18 +34,23 @@ import lombok.RequiredArgsConstructor;
 import lombok.experimental.FieldDefaults;
 
 import lombok.experimental.NonFinal;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
 
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.web.util.WebUtils;
 
+import java.math.BigDecimal;
 import java.text.ParseException;
 import java.time.Duration;
+import java.util.HashSet;
+import java.util.Set;
 
 @Service
 @RequiredArgsConstructor
 @FieldDefaults(level = AccessLevel.PRIVATE,makeFinal = true)
+@Slf4j
 public class AuthenticationService {
 
 
@@ -48,6 +63,20 @@ public class AuthenticationService {
     @NonFinal
     long refreshToken;
 
+    @Value("${outbound.identity.client-id}")
+    @NonFinal
+    String clientId;
+
+    @Value("${outbound.identity.client-secret}")
+    @NonFinal
+    String clientSecret;
+
+    @Value("${outbound.identity.redirect-uri}")
+    @NonFinal
+    String redirectUri;
+
+    protected final String grantType="authorization_code";
+
     UserRepository userRepository;
 
     PasswordEncoder passwordEncoder;
@@ -59,6 +88,16 @@ public class AuthenticationService {
     RefreshTokenCookieService refreshTokenCookieService;
 
     UserService userService;
+
+    OutboundIdentityClient outboundIdentityClient;
+
+    OutboundUserClient outboundUserClient;
+
+    RoleRepository roleRepository;
+
+
+
+
 
 
 
@@ -87,7 +126,54 @@ public class AuthenticationService {
 
 
 
+    public AuthenticationResponse outboundAuthenticate(String code,HttpServletResponse httpResponse) throws ParseException, JOSEException {
+        var response = outboundIdentityClient.exchangeToken(ExchangeTokenRequest.builder()
+                        .code(code)
+                        .clientId(clientId)
+                        .clientSecret(clientSecret)
+                        .redirectUri(redirectUri)
+                        .grantType(grantType)
+                .build());
 
+        log.info("Token response" + response.getAccessToken());
+
+
+
+        OutboundUserResponse userInfo = outboundUserClient.getUserInfo("json",response.getAccessToken());
+
+        log.info("User INFO: "+userInfo.getEmail());
+
+        Set<Role> roles = new HashSet<>();
+        Role role = roleRepository.findById("CUSTOMER")
+                .orElseThrow(()-> new AppException(ErrorCode.UNCATEGORIZED_EXCEPTION));
+
+        roles.add(role);
+
+        User user = userRepository.findByUsername(userInfo.getEmail()).orElseGet(
+                () -> {
+                    User user1=userService.createUser(User.builder()
+                            .username(userInfo.getEmail())
+                            .email(userInfo.getEmail())
+                            .status(UserStatus.ACTIVE)
+                            .roles(roles)
+                            .build());
+
+
+                    return user1;
+                }
+
+
+
+        );
+
+
+//        return AuthenticationResponse.builder()
+//                .accessToken(response.getAccessToken())
+//                .expireTime(response.getExpiresIn())
+//                .build();
+
+        return issueTokens(user,httpResponse);
+    }
 
     public AuthenticationResponse authentication(LoginRequest request,
                                                  HttpServletResponse response
