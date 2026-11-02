@@ -94,9 +94,15 @@ public class UserService {
     }
 
     public String updatePassword(UserUpdatePassword request){
+        log.info("UPDATE PASSWORD");
         User user = currentUserService.getCurrentUser();
+        log.info(request.getPassword());
 
-        user.setPassword(passwordEncoder.encode(request.getPassword()));
+        String passwordEncode = passwordEncoder.encode(request.getPassword());
+        user.setPassword(passwordEncode);
+
+        log.info("Password Encode:" + passwordEncode);
+        log.info("Verify:" + passwordEncoder.matches(request.getPassword(),passwordEncode));
 
         userRepository.save(user);
 
@@ -160,8 +166,13 @@ public class UserService {
         User user = currentUserService.getCurrentUser();
         List<Role> roles = Collections.emptyList();
 
+
         userMapper.updateUser(user, request);
-        user.setPassword(passwordEncoder.encode(user.getPassword()));
+
+        if(StringUtils.hasText(request.getPassword())) {
+            log.info("Update password");
+            user.setPassword(passwordEncoder.encode(request.getPassword()));
+        }
         if (request.getRoles() != null) {
             roles = roleRepository.findAllById(request.getRoles());
             user.setRoles(new HashSet<>(roles));

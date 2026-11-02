@@ -24,7 +24,7 @@ public class TransferController {
     public ApiResponse<TransferResponse> transfer(
             @Valid @RequestBody TransferRequest request,
             @RequestHeader("Idempotency-Key") @NotBlank String idempotencyKeys
-    ) throws InterruptedException {
+    ) {
 
         return ApiResponse.<TransferResponse>builder()
                 .result(

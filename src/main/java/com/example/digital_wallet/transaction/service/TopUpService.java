@@ -75,7 +75,9 @@ public class TopUpService {
 
         }
 
-
+        idempotencyService.removeValueAfterRollback(idempotencyKey
+                ,user.getId()
+                ,TransactionType.TOP_UP);
 
         try {
 
@@ -116,7 +118,7 @@ public class TopUpService {
                     amount,
                     oldBalance,
                     newBalance
-                    , transaction.getId()
+                    ,transaction.getId()
             );
 
             outboxService.saveTransactionCompletedEvent(
@@ -124,7 +126,7 @@ public class TopUpService {
                     event
             );
 
-            idempotencyService.markCompleted(
+            idempotencyService.markCompletedAfterCommit(
                     idempotencyKey,
                     user.getId(),
                     TransactionType.TOP_UP,

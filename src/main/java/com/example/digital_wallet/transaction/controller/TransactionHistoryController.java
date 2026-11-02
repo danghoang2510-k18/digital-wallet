@@ -20,7 +20,7 @@ import java.time.OffsetDateTime;
 @RestController
 @RequiredArgsConstructor
 @FieldDefaults(level = AccessLevel.PRIVATE,makeFinal = true)
-@RequestMapping("/transfer")
+@RequestMapping("/transactions")
 public class TransactionHistoryController {
 
     TransactionHistoryService transactionHistoryService;

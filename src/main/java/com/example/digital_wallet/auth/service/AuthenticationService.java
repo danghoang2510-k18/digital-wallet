@@ -135,7 +135,6 @@ public class AuthenticationService {
                         .grantType(grantType)
                 .build());
 
-        log.info("Token response" + response.getAccessToken());
 
 
 
@@ -149,9 +148,9 @@ public class AuthenticationService {
 
         roles.add(role);
 
-        User user = userRepository.findByUsername(userInfo.getEmail()).orElseGet(
+        User user = userRepository.findByEmail(userInfo.getEmail()).orElseGet(
                 () -> {
-                    User user1=userService.createUser(User.builder()
+                    User userCreated=userService.createUser(User.builder()
                             .username(userInfo.getEmail())
                             .email(userInfo.getEmail())
                             .status(UserStatus.ACTIVE)
@@ -159,7 +158,7 @@ public class AuthenticationService {
                             .build());
 
 
-                    return user1;
+                    return userCreated;
                 }
 
 
@@ -178,12 +177,14 @@ public class AuthenticationService {
     public AuthenticationResponse authentication(LoginRequest request,
                                                  HttpServletResponse response
                                                  ) throws ParseException, JOSEException {
-        User user = userRepository.findByUsername(request.username())
+        User user = userRepository.findByUsername(request.getUsername())
                 .orElseThrow(() ->new AppException(ErrorCode.USER_NOT_EXISTED));
 
-        if(!passwordEncoder.matches(request.password(), user.getPassword()))
+
+        if(!passwordEncoder.matches(request.getPassword(), user.getPassword()))
         {
-            throw new AppException(ErrorCode.PASSWORD_INVALID);
+
+            throw new AppException(ErrorCode.PASSWORD_INCORRECT);
         }
         return issueTokens(user,response);
     }
@@ -211,13 +212,17 @@ public class AuthenticationService {
             throw new AppException(ErrorCode.UNAUTHENTICATED);
         }
         String jwtId = signedJWT.getJWTClaimsSet().getJWTID();
+
         String username = signedJWT.getJWTClaimsSet().getSubject();
+
         User user = userService.getUserByUserName(username);
 
         if(!tokenRedisService.exists(jwtId))
         {
             throw new AppException(ErrorCode.UNAUTHENTICATED);
         }
+
+        log.warn("Handle refresh token");
 
         tokenRedisService.revoke(jwtId);
 
@@ -232,6 +237,7 @@ public class AuthenticationService {
 
         String refreshJti =
                 jwtService.extractJti(tokens.getRefreshToken());
+        log.info("Refresh token:"+tokens.getRefreshToken());
 
         tokenRedisService.save(
                 refreshJti,

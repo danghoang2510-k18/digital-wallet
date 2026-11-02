@@ -74,6 +74,12 @@ public class TransferService {
 
         }
 
+        idempotencyService.removeValueAfterRollback(
+                idempotencyKey,
+                sender.getId(),
+                TransactionType.TRANSFER
+        );
+
 
         try {
             User receiver = userService.getUserByUserName(request.getReceiverUsername());
@@ -153,7 +159,7 @@ public class TransferService {
             );
 
 
-            idempotencyService.markCompleted(
+            idempotencyService.markCompletedAfterCommit(
                     idempotencyKey,
                     sender.getId(),
                     TransactionType.TRANSFER,

@@ -29,7 +29,10 @@ public abstract class BaseTransaction extends BaseEntity {
     @Column(nullable = false)
     private TransactionStatus status;
 
-    @Column(unique = true,name = "idempotency_key")
+    @Column(
+            name = "idempotency_key",
+            nullable = false
+    )
     private String idempotencyKey;
 
     private String externalReference;

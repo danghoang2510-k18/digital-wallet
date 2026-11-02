@@ -49,12 +49,12 @@ public class WithdrawService {
         User user = currentUserService.getCurrentUser();
         boolean acquired = idempotencyService.tryAcquire(idempotencyKey,
                 user.getId(),
-                TransactionType.WITHDRAWAL);
+                TransactionType.WITHDRAW);
 
         if(!acquired)
         {
 
-            String value = idempotencyService.getValue(idempotencyKey,user.getId(),TransactionType.WITHDRAWAL);
+            String value = idempotencyService.getValue(idempotencyKey,user.getId(),TransactionType.WITHDRAW);
 
             if("PROCESSING".equals(value))
             {
@@ -70,6 +70,10 @@ public class WithdrawService {
             }
 
         }
+
+        idempotencyService.removeValueAfterRollback(idempotencyKey
+                ,user.getId()
+                ,TransactionType.WITHDRAW);
 
         try {
 
@@ -110,7 +114,7 @@ public class WithdrawService {
                     WithdrawCompletedEvent.builder()
                             .eventId(UUID.randomUUID())
                             .transactionId(transaction.getId())
-                            .transactionType(TransactionType.WITHDRAWAL)
+                            .transactionType(TransactionType.WITHDRAW)
                             .amount(amount)
                             .occurredAt(OffsetDateTime.now())
                             .walletId(wallet.getId())
@@ -120,7 +124,7 @@ public class WithdrawService {
             ledgerService.create(
                     wallet,
                     LedgerType.WITHDRAW,
-                    amount,
+                    amount.negate(),
                     balanceBefore,
                     balanceAfter,
                     transaction.getId()
@@ -131,9 +135,9 @@ public class WithdrawService {
                     transaction,
                     event);
 
-            idempotencyService.markCompleted(idempotencyKey
+            idempotencyService.markCompletedAfterCommit(idempotencyKey
                     ,user.getId()
-                    ,TransactionType.WITHDRAWAL
+                    ,TransactionType.WITHDRAW
                     ,transaction.getId().toString());
 
             /*
@@ -151,7 +155,7 @@ public class WithdrawService {
 
             idempotencyService.removeValue(idempotencyKey
                     ,user.getId()
-                    ,TransactionType.WITHDRAWAL);
+                    ,TransactionType.WITHDRAW);
 
             throw ex;
         }

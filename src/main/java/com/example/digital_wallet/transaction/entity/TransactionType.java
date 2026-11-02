@@ -4,5 +4,5 @@ public enum TransactionType {
 
     TOP_UP,
     TRANSFER,
-    WITHDRAWAL
+    WITHDRAW
 }

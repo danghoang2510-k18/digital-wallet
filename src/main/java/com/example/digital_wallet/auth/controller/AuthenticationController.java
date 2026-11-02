@@ -10,9 +10,11 @@ import com.example.digital_wallet.common.response.ApiResponse;
 import com.nimbusds.jose.JOSEException;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
+import jakarta.validation.Valid;
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
 import lombok.experimental.FieldDefaults;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.web.bind.annotation.*;
 
 import java.text.ParseException;
@@ -21,6 +23,7 @@ import java.text.ParseException;
 @RequiredArgsConstructor
 @FieldDefaults(level = AccessLevel.PRIVATE,makeFinal = true)
 @RequestMapping("/auth")
+@Slf4j
 public class AuthenticationController {
 
     AuthenticationService authenticationService;
@@ -31,6 +34,8 @@ public class AuthenticationController {
             HttpServletResponse response
     ) throws ParseException, JOSEException {
         var result = authenticationService.outboundAuthenticate(code,response);
+        log.warn("TOKEN ACCESS"+result.getAccessToken().toString());
+
 
         return ApiResponse.<AuthenticationResponse>builder()
                 .result(result)
@@ -38,7 +43,7 @@ public class AuthenticationController {
     }
 
     @PostMapping("/login")
-    public ApiResponse<AuthenticationResponse> handleLogin(@RequestBody LoginRequest request,
+    public ApiResponse<AuthenticationResponse> handleLogin(@Valid @RequestBody LoginRequest request,
 
                                                            HttpServletResponse response) throws ParseException, JOSEException {
         var result = authenticationService.authentication(request,response);

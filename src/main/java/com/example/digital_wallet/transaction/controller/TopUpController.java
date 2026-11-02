@@ -25,7 +25,7 @@ public class TopUpController {
     public ApiResponse<TopUpResponse> topUp(
             @Valid @RequestBody TopUpRequest request,
             @RequestHeader("Idempotency-Key") String idempotencyKey
-    ) throws InterruptedException {
+    )  {
         return ApiResponse.<TopUpResponse>builder()
                 .result(topUpService.topUp(request,idempotencyKey))
                 .build();

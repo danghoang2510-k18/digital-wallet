@@ -27,8 +27,10 @@ public enum ErrorCode {
     INSUFFICIENT_BALANCE(1012,"Insufficient current balance",HttpStatus.BAD_REQUEST),
     TRANSACTION_PROCESSING(1013,"The transaction is being processed.",HttpStatus.CONFLICT),
     WALLET_NOT_ACTIVE(1014,"Wallet not active.",HttpStatus.BAD_REQUEST),
-    RATE_LIMIT_EXCEEDED(1015,"Rate limit exceeded.",HttpStatus.TOO_MANY_REQUESTS)
-
+    RATE_LIMIT_EXCEEDED(1015,"Rate limit exceeded.",HttpStatus.TOO_MANY_REQUESTS),
+    PASSWORD_INCORRECT(1016,"Password incorrect",HttpStatus.BAD_REQUEST),
+    USERNAME_FORMAT_INVALID(1017,"Username must start with a letter and contain at least one number",HttpStatus.BAD_REQUEST),
+    PASSWORD_FORMAT_INVALID(1018,"Password must contain at least 5 characters and one special character",HttpStatus.BAD_REQUEST)
 
     ;
 

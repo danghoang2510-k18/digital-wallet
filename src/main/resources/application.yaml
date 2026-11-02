@@ -41,7 +41,7 @@ logging:
 jwt:
   signerKey: ${JWT_SIGNERKEY}
   token :
-    access-time: 7
+    access-time: 1
     refresh-time: 7
 
 rate-limit:

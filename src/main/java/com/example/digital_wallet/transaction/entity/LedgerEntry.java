@@ -4,6 +4,7 @@ import com.example.digital_wallet.common.entity.BaseEntity;
 import com.example.digital_wallet.wallet.entity.Wallet;
 import jakarta.persistence.*;
 import lombok.*;
+import lombok.experimental.SuperBuilder;
 import org.hibernate.annotations.CreationTimestamp;
 
 import java.math.BigDecimal;
@@ -15,7 +16,7 @@ import java.util.UUID;
 @Table(name = "ledger_entries")
 @Getter
 @Setter
-@Builder
+@SuperBuilder
 @NoArgsConstructor
 @AllArgsConstructor
 public class LedgerEntry extends BaseEntity {
