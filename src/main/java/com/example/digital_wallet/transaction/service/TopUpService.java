@@ -48,7 +48,7 @@ public class TopUpService {
     OutboxService outboxService;
 
 
-    @Transactional
+    @Transactional(rollbackOn = Exception.class)
     public TopUpResponse topUp(TopUpRequest request,String idempotencyKey
     ) {
 

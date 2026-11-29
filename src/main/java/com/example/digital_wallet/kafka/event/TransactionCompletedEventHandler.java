@@ -72,6 +72,7 @@ public class TransactionCompletedEventHandler {
     private void processTransfer(
             TransferCompletedEvent event
     ) {
+        log.info("ProcessTransfer");
 
         UUID senderId =
                 walletService.getUserIdByWalletId(
@@ -108,7 +109,7 @@ public class TransactionCompletedEventHandler {
     private void processTopUp(
             TopUpCompletedEvent event
     ) {
-
+        log.info("ProcessTopUp");
         UUID userId =
                 walletService.getUserIdByWalletId(
                         event.getWalletId()
@@ -131,7 +132,7 @@ public class TransactionCompletedEventHandler {
     private void processWithdraw(
             WithdrawCompletedEvent event
     ) {
-
+        log.info("ProcessWithdraw");
         UUID userId =
                 walletService.getUserIdByWalletId(
                         event.getWalletId()

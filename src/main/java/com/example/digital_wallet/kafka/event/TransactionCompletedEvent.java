@@ -13,6 +13,7 @@ import java.util.UUID;
 
 
 @JsonTypeInfo(
+//      Sử dụng 1 tên định danh để phân biệt
         use = JsonTypeInfo.Id.NAME,
         include = JsonTypeInfo.As.PROPERTY,
         property = "transactionType"

@@ -15,10 +15,11 @@ public class WebSocketConfig implements WebSocketMessageBrokerConfigurer {
     @Override
     public void configureMessageBroker(MessageBrokerRegistry registry) {
 
+/*      Đóng vai trò trung gian
+        tiếp nhận và phân phối message đến những client đã đăng ký*/
         registry.enableSimpleBroker("/topic", "/queue");
 
-        registry.setApplicationDestinationPrefixes("/app");
-
+//       Định tuyến message dựa trên Principal của WebSocket session
         registry.setUserDestinationPrefix("/user");
     }
 

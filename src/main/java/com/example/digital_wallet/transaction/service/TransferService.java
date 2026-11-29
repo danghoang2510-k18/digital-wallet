@@ -48,7 +48,7 @@ public class TransferService {
     OutboxService outboxService;
 
 
-    @Transactional
+    @Transactional(rollbackOn = Exception.class)
     public TransferResponse transfer(TransferRequest request, String idempotencyKey
 
     ) {

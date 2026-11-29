@@ -32,15 +32,27 @@ public class RateLimitFilter extends OncePerRequestFilter {
             FilterChain filterChain
     ) throws ServletException, IOException {
 
+
+
+        if (!"POST".equalsIgnoreCase(request.getMethod())) {
+            filterChain.doFilter(request, response);
+            return;
+        }
+
         String path = request.getRequestURI();
 
-        if (path.equals("/wallet/transfer")
-                && "POST".equalsIgnoreCase(request.getMethod())) {
+        switch (request.getServletPath()) {
+            case "/transfer" ->
+                    checkUserRateLimit(request, rateLimitProperties.getTransfer());
 
-            checkUserRateLimit(
-                    request,
-                    rateLimitProperties.getTransfer()
-            );
+            case "/top-up" ->
+                    checkUserRateLimit(request, rateLimitProperties.getTopUp());
+
+            case "/withdraw" ->
+                    checkUserRateLimit(request, rateLimitProperties.getWithdraw());
+
+            case "/auth/login" ->
+                    checkIpRateLimit(request, rateLimitProperties.getLogin());
         }
 
 
@@ -75,6 +87,28 @@ public class RateLimitFilter extends OncePerRequestFilter {
             throw new AppException(
                     ErrorCode.RATE_LIMIT_EXCEEDED
             );
+        }
+    }
+
+    private void checkIpRateLimit(HttpServletRequest request, RateLimitProperties.Limit limit) {
+        String ipAddress = request.getRemoteAddr();
+
+        String key = String.format(
+                "rate_limit:ip:%s:%s",
+                ipAddress,
+                request.getServletPath()
+        );
+
+        boolean allowed = rateLimitService.isAllowed(
+                key,
+                limit.getMaxRequests(),
+                Duration.ofSeconds(
+                        limit.getWindowSeconds()
+                )
+        );
+
+        if (!allowed) {
+            throw new AppException(ErrorCode.RATE_LIMIT_EXCEEDED);
         }
     }
 }

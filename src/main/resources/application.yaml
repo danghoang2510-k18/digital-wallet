@@ -53,6 +53,10 @@ rate-limit:
     max-requests: 10
     window-seconds: 60
 
+  withdraw:
+    max-requests: 10
+    window-seconds: 60
+
   login:
     max-requests: 100
     window-seconds: 60

@@ -40,7 +40,7 @@ public class WithdrawService {
     OutboxService outboxService;
     WithdrawMapper withdrawMapper;
 
-    @Transactional
+    @Transactional(rollbackOn = Exception.class)
     public WithdrawResponse withdraw(
             WithdrawRequest request,
             String idempotencyKey

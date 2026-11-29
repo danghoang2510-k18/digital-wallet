@@ -14,6 +14,9 @@ public class RateLimitProperties {
 
     private Limit transfer = new Limit();
     private Limit topUp = new Limit();
+    private Limit withdraw = new Limit();
+    private Limit login = new Limit();
+
 
     @Getter
     @Setter

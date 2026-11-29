@@ -13,6 +13,7 @@ import jakarta.transaction.Transactional;
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
 import lombok.experimental.FieldDefaults;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
@@ -27,6 +28,7 @@ import java.util.UUID;
 @Service
 @RequiredArgsConstructor
 @FieldDefaults(level = AccessLevel.PRIVATE,makeFinal = true)
+@Slf4j
 public class NotificationService {
 
     NotificationRepository notificationRepository;
@@ -36,7 +38,6 @@ public class NotificationService {
     UserService userService;
 
 
-    @TransactionalEventListener(phase = TransactionPhase.AFTER_COMMIT)
     public NotificationResponse createNotification(
             UUID userId,
             NotificationType type,
@@ -44,6 +45,7 @@ public class NotificationService {
             String message,
             UUID referenceId
     ) {
+
         Notification notification = Notification.builder()
                 .userId(userId)
                 .type(type)
@@ -58,7 +60,7 @@ public class NotificationService {
 
         NotificationResponse response = notifyMapper.toNotificationResponse(notification);
         String username = userService.getUser(userId).getUsername();
-
+        log.info("Send notify:"+username);
         messagingTemplate.convertAndSendToUser(
                 username,
                 "/queue/notifications",
